@@ -5,6 +5,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HomeCore</title>
+
+<!-- PWA CONFIGURATION -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#f5f7fb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HomeCore">
+
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 
 <style>
@@ -319,7 +326,7 @@ input:focus {
     </div>
 
     <button class="find-btn" id="findButton">
-      + Find
+      Find
     </button>
   </div>
 
@@ -447,11 +454,10 @@ document.getElementById("findButton").addEventListener("click", () => {
 
   button.textContent = "Finding...";
 
-  // Subscribe ulang untuk menerima konfigurasi retained
   subscribeDevices();
 
   setTimeout(() => {
-    button.textContent = "+ Find";
+    button.textContent = "Find";
   }, 1500);
 });
 
@@ -762,6 +768,26 @@ function updateClock() {
 
 setInterval(updateClock, 1000);
 updateClock();
+
+
+// SERVICE WORKER REGISTRATION
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(registration => {
+        console.log(
+          "HomeCore PWA aktif:",
+          registration.scope
+        );
+      })
+      .catch(error => {
+        console.error(
+          "Service Worker gagal:",
+          error
+        );
+      });
+  });
+}
 
 </script>
 </body>
