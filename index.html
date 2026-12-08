@@ -1,0 +1,768 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HomeCore</title>
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: #f5f7fb;
+  color: #252b35;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.container {
+  max-width: 480px;
+  min-height: 100vh;
+  margin: auto;
+  padding: 24px 18px 40px;
+}
+
+/* HEADER */
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.brand {
+  font-size: 25px;
+  font-weight: 750;
+  letter-spacing: -0.7px;
+}
+
+.subtitle {
+  font-size: 13px;
+  color: #8993a3;
+  margin-top: 2px;
+}
+
+.find-btn {
+  border: 0;
+  border-radius: 30px;
+  padding: 11px 20px;
+  background: #e5efff;
+  color: #2878e8;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.find-btn:active {
+  background: #d5e5ff;
+}
+
+/* SECTION */
+
+.section-title {
+  font-size: 21px;
+  font-weight: 750;
+  margin-bottom: 16px;
+}
+
+.small {
+  font-size: 12px;
+  color: #929baa;
+}
+
+.muted {
+  color: #929baa;
+}
+
+/* CONNECTION CARD */
+
+.connection-card {
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 18px;
+  margin-bottom: 22px;
+  box-shadow: 0 3px 15px rgba(30, 55, 90, 0.035);
+}
+
+.connection-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.connection-label {
+  font-size: 12px;
+  color: #929baa;
+  font-weight: 650;
+  letter-spacing: 0.4px;
+}
+
+.connection-value {
+  font-size: 14px;
+  font-weight: 650;
+  margin-top: 5px;
+}
+
+.device-count {
+  text-align: right;
+}
+
+.device-count-value {
+  font-size: 17px;
+  font-weight: 750;
+  margin-top: 3px;
+}
+
+.online { color: #27b879; }
+.offline { color: #e65d65; }
+.waiting { color: #e5a83b; }
+
+/* EMPTY STATE */
+
+.empty {
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 65px 20px;
+  text-align: center;
+  box-shadow: 0 3px 15px rgba(30, 55, 90, 0.035);
+}
+
+.empty-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 19px;
+  background: #edf4ff;
+  color: #4389ed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 27px;
+  margin: 0 auto 17px;
+}
+
+.empty-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #505968;
+}
+
+.empty-description {
+  font-size: 13px;
+  color: #a0a8b5;
+  margin-top: 7px;
+  line-height: 1.5;
+}
+
+/* DEVICE CARD */
+
+.card {
+  background: #ffffff;
+  padding: 19px;
+  border-radius: 19px;
+  margin-bottom: 15px;
+  box-shadow: 0 3px 15px rgba(30, 55, 90, 0.045);
+}
+
+.device-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.device-name {
+  font-size: 19px;
+  font-weight: 750;
+}
+
+.device-id {
+  font-size: 12px;
+  color: #9aa3b1;
+  margin-top: 3px;
+}
+
+.device-status {
+  font-size: 12px;
+  font-weight: 650;
+  margin-top: 9px;
+}
+
+.status {
+  font-size: 27px;
+  font-weight: 750;
+  margin: 8px 0 16px;
+  letter-spacing: -0.5px;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid #edf0f5;
+  margin: 18px 0;
+}
+
+.row {
+  display: flex;
+  gap: 10px;
+}
+
+.row button {
+  flex: 1;
+}
+
+button {
+  border: 0;
+  border-radius: 12px;
+  padding: 13px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.15s;
+}
+
+.main-btn {
+  width: 100%;
+  background: #347fe8;
+  color: white;
+  margin-top: 10px;
+}
+
+.main-btn:active {
+  background: #2368c9;
+}
+
+.off-btn {
+  background: #edf1f7;
+  color: #596477;
+}
+
+.off-btn:active {
+  background: #e1e7f0;
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* TIMER & SCHEDULE */
+
+h3 {
+  font-size: 15px;
+  margin: 0 0 13px;
+}
+
+label {
+  display: block;
+  font-size: 12px;
+  color: #929baa;
+  margin-top: 12px;
+}
+
+input {
+  width: 100%;
+  padding: 12px;
+  margin-top: 7px;
+  border-radius: 11px;
+  border: 1px solid #e4e9f1;
+  background: #f8faff;
+  color: #303947;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+input:focus {
+  border-color: #79aaf0;
+}
+
+.schedule-info {
+  color: #929baa;
+  font-size: 12px;
+  line-height: 1.6;
+  margin-top: 12px;
+}
+
+/* CLOCK */
+
+.clock-card {
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 17px 19px;
+  margin-top: 22px;
+  box-shadow: 0 3px 15px rgba(30, 55, 90, 0.035);
+}
+
+.clock {
+  font-size: 23px;
+  font-weight: 750;
+  margin-top: 5px;
+  letter-spacing: 0.3px;
+}
+
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div>
+      <div class="brand">HomeCore</div>
+      <div class="subtitle">Smart Home</div>
+    </div>
+
+    <button class="find-btn" id="findButton">
+      + Find
+    </button>
+  </div>
+
+  <!-- HOME SECTION -->
+  <div class="section-title">Seluruh perangkat</div>
+
+  <!-- CONNECTION -->
+  <div class="connection-card">
+    <div class="connection-top">
+
+      <div>
+        <div class="connection-label">KONEKSI</div>
+        <div id="connection" class="connection-value waiting">
+          Menghubungkan...
+        </div>
+      </div>
+
+      <div class="device-count">
+        <div class="connection-label">PERANGKAT</div>
+        <div id="deviceCount" class="device-count-value">
+          0 perangkat
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- DEVICE LIST -->
+  <div id="devices">
+    <div class="empty">
+      <div class="empty-icon">⌕</div>
+      <div class="empty-title">Belum ada perangkat</div>
+      <div class="empty-description">
+        Tekan Find untuk mencari perangkat HomeCore
+      </div>
+    </div>
+  </div>
+
+  <!-- CLOCK -->
+  <div class="clock-card">
+    <div class="small">WAKTU WIB</div>
+    <div id="clock" class="clock">--:--:--</div>
+  </div>
+
+</div>
+
+<script>
+const HOST = "wss://broker.emqx.io:8084/mqtt";
+const ROOT = "homecore/devices";
+
+let connected = false;
+const devices = {};
+
+// MQTT CONNECTION
+const client = mqtt.connect(HOST, {
+  clientId: "HomeCoreWeb_" + Math.random().toString(16).slice(2),
+  clean: true,
+  connectTimeout: 10000,
+  reconnectPeriod: 3000
+});
+
+function subscribeDevices() {
+  if (!client.connected) return;
+
+  client.subscribe([
+    ROOT + "/+/config",
+    ROOT + "/+/availability",
+    ROOT + "/+/status",
+    ROOT + "/+/info"
+  ], error => {
+    if (error) {
+      console.error("Subscribe gagal:", error);
+      return;
+    }
+
+    console.log("[HomeCore] Pencarian perangkat aktif");
+  });
+}
+
+client.on("connect", () => {
+  connected = true;
+
+  document.getElementById("connection").textContent =
+    "Terhubung";
+
+  document.getElementById("connection").className =
+    "connection-value online";
+
+  subscribeDevices();
+});
+
+client.on("reconnect", () => {
+  connected = false;
+
+  document.getElementById("connection").textContent =
+    "Menghubungkan ulang...";
+
+  document.getElementById("connection").className =
+    "connection-value waiting";
+});
+
+client.on("offline", () => {
+  connected = false;
+
+  document.getElementById("connection").textContent =
+    "Offline";
+
+  document.getElementById("connection").className =
+    "connection-value offline";
+});
+
+client.on("error", error => {
+  console.log("[MQTT Error]", error);
+});
+
+
+// FIND BUTTON
+document.getElementById("findButton").addEventListener("click", () => {
+  const button = document.getElementById("findButton");
+
+  if (!client.connected) {
+    alert("MQTT belum terhubung!");
+    return;
+  }
+
+  button.textContent = "Finding...";
+
+  // Subscribe ulang untuk menerima konfigurasi retained
+  subscribeDevices();
+
+  setTimeout(() => {
+    button.textContent = "+ Find";
+  }, 1500);
+});
+
+
+// RECEIVE MQTT MESSAGES
+client.on("message", (topic, payload) => {
+  const message = payload.toString();
+  const parts = topic.split("/");
+
+  if (
+    parts.length !== 4 ||
+    parts[0] !== "homecore" ||
+    parts[1] !== "devices"
+  ) return;
+
+  const id = parts[2];
+  const type = parts[3];
+
+  if (!id || !/^[a-zA-Z0-9_-]+$/.test(id)) return;
+
+  // DEVICE CONFIG
+  if (type === "config") {
+    try {
+      const data = JSON.parse(message);
+
+      if (data.id !== id) return;
+
+      if (!devices[id]) {
+        devices[id] = {
+          id,
+          name: data.name || id,
+          type: data.type || "unknown",
+          status: "UNKNOWN",
+          availability: "checking",
+          info: {}
+        };
+
+        console.log("[Discovery] Perangkat ditemukan:", id);
+      } else {
+        devices[id].name = data.name || devices[id].name;
+        devices[id].type = data.type || devices[id].type;
+      }
+
+      renderDevices();
+
+    } catch (error) {
+      console.log("Config tidak valid:", error);
+    }
+  }
+
+  // AVAILABILITY
+  if (type === "availability") {
+    if (!devices[id]) {
+      devices[id] = {
+        id,
+        name: id,
+        type: "unknown",
+        status: "UNKNOWN",
+        availability: "checking",
+        info: {}
+      };
+    }
+
+    devices[id].availability = message;
+    renderDevices();
+  }
+
+  // SWITCH STATUS
+  if (type === "status") {
+    if (!devices[id]) return;
+
+    devices[id].status = message;
+    renderDevices();
+  }
+
+  // DEVICE INFO
+  if (type === "info") {
+    if (!devices[id]) return;
+
+    try {
+      devices[id].info = JSON.parse(message);
+      renderDevices();
+    } catch (error) {
+      console.log("Info tidak valid:", error);
+    }
+  }
+});
+
+
+// HTML ESCAPE
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+
+// SEND COMMAND
+function sendCommand(id, command) {
+  if (!connected || !client.connected) {
+    alert("MQTT belum terhubung!");
+    return;
+  }
+
+  const topic = ROOT + "/" + id + "/set";
+
+  client.publish(topic, command, error => {
+    if (error) console.error("Gagal mengirim:", error);
+  });
+}
+
+
+// RENDER DEVICES
+function renderDevices() {
+  const container = document.getElementById("devices");
+  const ids = Object.keys(devices);
+
+  document.getElementById("deviceCount").textContent =
+    ids.length + " perangkat";
+
+  if (ids.length === 0) {
+    container.innerHTML = `
+      <div class="empty">
+        <div class="empty-icon">⌕</div>
+        <div class="empty-title">Belum ada perangkat</div>
+        <div class="empty-description">
+          Tekan Find untuk mencari perangkat HomeCore
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = ids.map(id => {
+    const device = devices[id];
+
+    const availability = device.availability;
+    const isOnline = availability === "online";
+
+    const statusClass =
+      availability === "offline" ? "offline" :
+      isOnline ? "online" : "waiting";
+
+    const scheduleOn = device.info.jadwalON || "";
+    const scheduleOff = device.info.jadwalOFF || "";
+
+    return `
+      <div class="card" data-device="${escapeHTML(id)}">
+
+        <div class="device-header">
+          <div>
+            <div class="device-name">
+              ${escapeHTML(device.name)}
+            </div>
+
+            <div class="device-id">
+              ${escapeHTML(device.type)} · ${escapeHTML(id)}
+            </div>
+          </div>
+
+          <div class="device-status ${statusClass}">
+            ● ${escapeHTML(availability)}
+          </div>
+        </div>
+
+        <hr>
+
+        <div class="small">STATUS SAKELAR</div>
+
+        <div class="status">
+          ${escapeHTML(device.status)}
+        </div>
+
+        <div class="row">
+          <button class="main-btn" data-action="on"
+            ${!isOnline ? "disabled" : ""}>
+            NYALAKAN
+          </button>
+
+          <button class="off-btn" data-action="off"
+            ${!isOnline ? "disabled" : ""}>
+            MATIKAN
+          </button>
+        </div>
+
+        <hr>
+
+        <h3>Timer</h3>
+
+        <label>Durasi (menit)</label>
+        <input type="number" min="1" max="1440"
+          value="30" data-field="timer">
+
+        <button class="main-btn" data-action="timer"
+          ${!isOnline ? "disabled" : ""}>
+          MULAI TIMER
+        </button>
+
+        <hr>
+
+        <h3>Jadwal otomatis</h3>
+
+        <label>Jadwal ON</label>
+        <input type="time" data-field="scheduleOn"
+          value="${escapeHTML(scheduleOn)}">
+
+        <label>Jadwal OFF</label>
+        <input type="time" data-field="scheduleOff"
+          value="${escapeHTML(scheduleOff)}">
+
+        <button class="main-btn" data-action="saveSchedule"
+          ${!isOnline ? "disabled" : ""}>
+          SIMPAN JADWAL
+        </button>
+
+        <button class="main-btn off-btn"
+          data-action="clearSchedule"
+          ${!isOnline ? "disabled" : ""}>
+          HAPUS JADWAL
+        </button>
+
+        <div class="schedule-info">
+          ON: ${escapeHTML(scheduleOn || "Tidak diatur")}
+          <br>
+          OFF: ${escapeHTML(scheduleOff || "Tidak diatur")}
+        </div>
+
+      </div>
+    `;
+  }).join("");
+}
+
+
+// BUTTON HANDLER
+document.getElementById("devices").addEventListener("click", event => {
+  const button = event.target.closest("button[data-action]");
+  if (!button) return;
+
+  const card = button.closest("[data-device]");
+  if (!card) return;
+
+  const id = card.dataset.device;
+  const action = button.dataset.action;
+
+  if (!devices[id] || devices[id].availability !== "online") {
+    alert("Perangkat sedang offline!");
+    return;
+  }
+
+  if (action === "on") {
+    sendCommand(id, "ON");
+  }
+
+  if (action === "off") {
+    sendCommand(id, "OFF");
+  }
+
+  if (action === "timer") {
+    const minutes = Number(
+      card.querySelector('[data-field="timer"]').value
+    );
+
+    if (
+      !Number.isInteger(minutes) ||
+      minutes < 1 ||
+      minutes > 1440
+    ) {
+      alert("Masukkan durasi 1 sampai 1440 menit.");
+      return;
+    }
+
+    sendCommand(id, "TIMER:" + (minutes * 60));
+  }
+
+  if (action === "saveSchedule") {
+    const on = card.querySelector('[data-field="scheduleOn"]').value;
+    const off = card.querySelector('[data-field="scheduleOff"]').value;
+
+    if (!on && !off) {
+      alert("Atur minimal satu jadwal.");
+      return;
+    }
+
+    if (on) sendCommand(id, "JADWAL_ON:" + on);
+    if (off) sendCommand(id, "JADWAL_OFF:" + off);
+
+    alert("Perintah jadwal dikirim.");
+  }
+
+  if (action === "clearSchedule") {
+    sendCommand(id, "HAPUS_JADWAL");
+  }
+});
+
+
+// CLOCK
+function updateClock() {
+  document.getElementById("clock").textContent =
+    new Date().toLocaleTimeString("id-ID", {
+      timeZone: "Asia/Jakarta",
+      hour12: false
+    });
+}
+
+setInterval(updateClock, 1000);
+updateClock();
+
+</script>
+</body>
+</html>
